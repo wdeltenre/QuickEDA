@@ -1,13 +1,15 @@
 import streamlit as st
 import pandas as pd
 from shared.components import metric_row
+from shared.insights import shape_summary, dtypes_summary, memory_usage_bytes
 
 
 def _info_text(df: pd.DataFrame) -> str:
     idx = df.index
+    dtypes_df = dtypes_summary(df)
     rows_data = [
-        (str(i), col, f"{df[col].count()} non-null", str(df[col].dtype))
-        for i, col in enumerate(df.columns)
+        (str(i), row["column"], f"{row['non_null_count']} non-null", row["dtype"])
+        for i, row in dtypes_df.iterrows()
     ]
     headers = ("#", "Column", "Non-Null Count", "Dtype")
     widths = [
@@ -22,7 +24,7 @@ def _info_text(df: pd.DataFrame) -> str:
         for row in rows_data
     )
 
-    mem = df.memory_usage(deep=True).sum()
+    mem = memory_usage_bytes(df)
     mem_str = (
         f"{mem / (1024 ** 2):.1f} MB" if mem >= 1024 ** 2
         else f"{mem / 1024:.1f} KB" if mem >= 1024
@@ -43,11 +45,12 @@ def _info_text(df: pd.DataFrame) -> str:
 def render(df: pd.DataFrame):
     st.header("Overview")
 
+    summary = shape_summary(df)
     metric_row({
-        "Rows": f"{df.shape[0]:,}",
-        "Columns": df.shape[1],
-        "Numeric columns": len(df.select_dtypes(include="number").columns),
-        "Categorical columns": len(df.select_dtypes(include="object").columns),
+        "Rows": f"{summary['rows']:,}",
+        "Columns": summary["columns"],
+        "Numeric columns": summary["numeric_columns"],
+        "Categorical columns": summary["categorical_columns"],
     })
 
     st.subheader("Sample Rows")

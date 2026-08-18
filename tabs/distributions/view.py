@@ -1,12 +1,13 @@
 import streamlit as st
 import pandas as pd
 from shared.charts import histogram, boxplot
+from shared.insights import numeric_columns
 
 
 def render(df: pd.DataFrame):
     st.header("Distributions")
 
-    num_cols = df.select_dtypes(include="number").columns.tolist()
+    num_cols = numeric_columns(df)
     if not num_cols:
         st.warning("No numeric columns found.")
         return

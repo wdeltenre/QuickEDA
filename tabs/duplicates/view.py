@@ -1,11 +1,12 @@
 import streamlit as st
 import pandas as pd
+from shared.insights import duplicate_count as _duplicate_count, duplicated_rows
 
 
 def render(df: pd.DataFrame):
     st.header("Duplicates")
 
-    dup_count = df.duplicated().sum()
+    dup_count = _duplicate_count(df)
     st.metric("Duplicated rows", f"{dup_count:,}")
 
     if dup_count > 0:
@@ -15,7 +16,7 @@ def render(df: pd.DataFrame):
             key="dup_subset",
         )
         keep = st.radio("Keep", ["first", "last", False], key="dup_keep", horizontal=True)
-        dup_rows = df[df.duplicated(subset=subset or None, keep=keep)]
+        dup_rows = duplicated_rows(df, subset=subset or None, keep=keep)
 
         st.caption(f"{len(dup_rows):,} rows flagged as duplicates with current settings.")
         if st.checkbox("Show duplicated rows", key="dup_show"):

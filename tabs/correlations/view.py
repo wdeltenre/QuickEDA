@@ -1,18 +1,19 @@
 import streamlit as st
 import pandas as pd
 from shared.charts import heatmap
+from shared.insights import numeric_columns, correlation_matrix
 
 
 def render(df: pd.DataFrame):
     st.header("Correlations")
     st.caption("Pearson correlation only captures linear relationships.")
 
-    num_cols = df.select_dtypes(include="number").columns.tolist()
+    num_cols = numeric_columns(df)
     if len(num_cols) < 2:
         st.warning("Need at least 2 numeric columns for correlation analysis.")
         return
 
-    corr_matrix = df.corr(numeric_only=True)
+    corr_matrix = correlation_matrix(df)
 
     st.subheader("Sorted Correlation")
     col1, col2 = st.columns([3, 1])
