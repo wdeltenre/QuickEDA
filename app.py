@@ -6,6 +6,7 @@ from tabs.missing_values.view import render as render_missing
 from tabs.correlations.view import render as render_correlations
 from tabs.distributions.view import render as render_distributions
 from tabs.duplicates.view import render as render_duplicates
+from tabs.assistant.view import render as render_assistant
 
 st.set_page_config(page_title="CSV Explorer", layout="wide")
 
@@ -22,7 +23,7 @@ render_uploader()
 
 if st.session_state.get("df") is not None:
     df = st.session_state["df"]
-    tabs = st.tabs(["Overview", "Statistics", "Missing Values", "Correlations", "Distributions", "Duplicates"])
+    tabs = st.tabs(["Overview", "Statistics", "Missing Values", "Correlations", "Distributions", "Duplicates", "Ask QuickEDA"])
     with tabs[0]:
         render_overview(df)
     with tabs[1]:
@@ -35,3 +36,5 @@ if st.session_state.get("df") is not None:
         render_distributions(df)
     with tabs[5]:
         render_duplicates(df)
+    with tabs[6]:
+        render_assistant(df)

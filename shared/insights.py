@@ -77,6 +77,23 @@ def correlation_with(df: pd.DataFrame, target: str, ascending: bool = False) -> 
     return correlation_matrix(df)[target].sort_values(ascending=ascending)
 
 
+DEFAULT_PLACEHOLDER_KEYWORDS = {
+    "missing", "none", "null", "n/a", "na", "unknown", "-", "?", "nan", "undefined",
+}
+
+
+@st.cache_data
+def placeholder_value_counts(df: pd.DataFrame, keywords=None) -> pd.DataFrame:
+    keyword_set = {k.strip().lower() for k in (keywords or DEFAULT_PLACEHOLDER_KEYWORDS)}
+    rows = []
+    for col in df.select_dtypes(include="object").columns:
+        normalized = df[col].dropna().astype(str).str.strip().str.lower()
+        matches = normalized[normalized.isin(keyword_set)]
+        for value, count in matches.value_counts().items():
+            rows.append({"column": col, "value": value, "count": int(count)})
+    return pd.DataFrame(rows, columns=["column", "value", "count"])
+
+
 @st.cache_data
 def duplicate_count(df: pd.DataFrame) -> int:
     return int(df.duplicated().sum())
